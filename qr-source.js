@@ -465,8 +465,7 @@ export var qrcodegen;
                 return [];
             else {
                 const numAlign = Math.floor(this.version / 7) + 2;
-                const step = (this.version == 32) ? 26 :
-                    Math.ceil((this.version * 4 + 4) / (numAlign * 2 - 2)) * 2;
+                const step = Math.floor((this.version * 8 + numAlign * 3 + 5) / (numAlign * 4 - 4)) * 2;
                 let result = [6];
                 for (let pos = this.size - 7; result.length < numAlign; pos -= step)
                     result.splice(1, 0, pos);
