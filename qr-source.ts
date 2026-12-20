@@ -1,4 +1,4 @@
-/* 
+/*! 
  * QR Code generator library (TypeScript)
  * 
  * Copyright (c) Project Nayuki. (MIT License)
@@ -34,7 +34,7 @@ namespace qrcodegen {
 	/*---- QR Code symbol class ----*/
 	
 	/* 
-	 * A QR Code symbol, which is a type of two-dimension barcode.
+	 * A QR Code symbol, which is a type of two-dimensional barcode.
 	 * Invented by Denso Wave and described in the ISO/IEC 18004 standard.
 	 * Instances of this class represent an immutable square grid of dark and light cells.
 	 * The class provides static factory functions to create a QR Code from text or binary data.
@@ -138,7 +138,7 @@ namespace qrcodegen {
 			let dataCodewords: Array<byte> = [];
 			while (dataCodewords.length * 8 < bb.length)
 				dataCodewords.push(0);
-			bb.forEach((b: bit, i: int) =>
+			bb.forEach((b: bit, i: int): unknown =>
 				dataCodewords[i >>> 3] |= b << (7 - (i & 7)));
 			
 			// Create the QR Code object
@@ -254,14 +254,13 @@ namespace qrcodegen {
 			
 			// Draw numerous alignment patterns
 			const alignPatPos: Array<int> = this.getAlignmentPatternPositions();
-			const numAlign: int = alignPatPos.length;
-			for (let i = 0; i < numAlign; i++) {
-				for (let j = 0; j < numAlign; j++) {
+			alignPatPos.forEach((x: int, i: int): void => {
+				alignPatPos.forEach((y: int, j: int): void => {
 					// Don't draw on the three finder corners
-					if (!(i == 0 && j == 0 || i == 0 && j == numAlign - 1 || i == numAlign - 1 && j == 0))
-						this.drawAlignmentPattern(alignPatPos[i], alignPatPos[j]);
-				}
-			}
+					if (!(i == 0 && j == 0 || i == 0 && j == alignPatPos.length - 1 || i == alignPatPos.length - 1 && j == 0))
+						this.drawAlignmentPattern(x, y);
+				});
+			});
 			
 			// Draw configuration data
 			this.drawFormatBits(0);  // Dummy mask value; overwritten later in the constructor
@@ -387,7 +386,7 @@ namespace qrcodegen {
 			// Interleave (not concatenate) the bytes from every block into a single sequence
 			let result: Array<byte> = [];
 			for (let i = 0; i < blocks[0].length; i++) {
-				blocks.forEach((block, j) => {
+				blocks.forEach((block: Array<byte>, j: int): void => {
 					// Skip the padding byte in short blocks
 					if (i != shortBlockLen - blockEccLen || j >= numShortBlocks)
 						result.push(block[i]);
@@ -462,9 +461,9 @@ namespace qrcodegen {
 			
 			// Adjacent modules in row having same color, and finder-like patterns
 			for (let y = 0; y < this.size; y++) {
-				let runColor = false;
-				let runX = 0;
-				let runHistory = [0,0,0,0,0,0,0];
+				let runColor: boolean = false;
+				let runX: int = 0;
+				let runHistory: Array<int> = [0,0,0,0,0,0,0];
 				for (let x = 0; x < this.size; x++) {
 					if (this.modules[y][x] == runColor) {
 						runX++;
@@ -484,9 +483,9 @@ namespace qrcodegen {
 			}
 			// Adjacent modules in column having same color, and finder-like patterns
 			for (let x = 0; x < this.size; x++) {
-				let runColor = false;
-				let runY = 0;
-				let runHistory = [0,0,0,0,0,0,0];
+				let runColor: boolean = false;
+				let runY: int = 0;
+				let runHistory: Array<int> = [0,0,0,0,0,0,0];
 				for (let y = 0; y < this.size; y++) {
 					if (this.modules[y][x] == runColor) {
 						runY++;
@@ -519,7 +518,7 @@ namespace qrcodegen {
 			// Balance of dark and light modules
 			let dark: int = 0;
 			for (const row of this.modules)
-				dark = row.reduce((sum, color) => sum + (color ? 1 : 0), dark);
+				dark = row.reduce((sum: int, color: boolean): int => sum + (color ? 1 : 0), dark);
 			const total: int = this.size * this.size;  // Note that size is odd, so dark/total != 1/2
 			// Compute the smallest integer k >= 0 such that (45-5k)% <= dark/total <= (55+5k)%
 			const k: int = Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1;
@@ -592,7 +591,7 @@ namespace qrcodegen {
 			// Compute the product polynomial (x - r^0) * (x - r^1) * (x - r^2) * ... * (x - r^{degree-1}),
 			// and drop the highest monomial term which is always 1x^degree.
 			// Note that r = 0x02, which is a generator element of this field GF(2^8/0x11D).
-			let root = 1;
+			let root: byte = 1;
 			for (let i = 0; i < degree; i++) {
 				// Multiply the current product by (x - r^i)
 				for (let j = 0; j < result.length; j++) {
@@ -612,7 +611,7 @@ namespace qrcodegen {
 			for (const b of data) {  // Polynomial division
 				const factor: byte = b ^ (result.shift() as byte);
 				result.push(0);
-				divisor.forEach((coef, i) =>
+				divisor.forEach((coef: byte, i: int): unknown =>
 					result[i] ^= QrCode.reedSolomonMultiply(coef, factor));
 			}
 			return result;
