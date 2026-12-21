@@ -1001,7 +1001,7 @@ export function toSvgString(qr: qrcodegen.QrCode): string {
 				parts.push(`M${x + border},${y + border}h1v1h-1z`);
 		}
 	}
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${qr.size + border * 2} ${qr.size + border * 2}">
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${qr.size + border * 2} ${qr.size + border * 2}" stroke="none">
 <rect width="100%" height="100%" fill="white"/>
 <path d="${parts.join(" ")}" fill="black"/>
 </svg>
